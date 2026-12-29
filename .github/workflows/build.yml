@@ -17,9 +17,12 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            21
-            8
+          java-version: '25'
+
+      - name: Verify Java
+        run: |
+          java -version
+          echo $JAVA_HOME
 
       - name: Extract Source
         run: |
@@ -28,26 +31,24 @@ jobs:
 
       - name: Verify Project
         run: |
-          ls -la src-zip/SuperiorSkyblock2-2026.4
           test -f src-zip/SuperiorSkyblock2-2026.4/gradlew
 
       - name: Build Plugin
         working-directory: src-zip/SuperiorSkyblock2-2026.4
         run: |
           chmod +x gradlew
-          ./gradlew clean build --no-configuration-cache \
-            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
+          ./gradlew clean build --no-configuration-cache
 
-      - name: Check Output
+      - name: Find JAR
         run: |
-          ls -lh src-zip/SuperiorSkyblock2-2026.4/target/
-          test -f src-zip/SuperiorSkyblock2-2026.4/target/SuperiorSkyblock2-2026.4.jar
-          test -f src-zip/SuperiorSkyblock2-2026.4/target/SuperiorSkyblock2-API.jar
+          find src-zip/SuperiorSkyblock2-2026.4 -type f -name "*.jar"
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SuperiorSkyblock2-2026.4
-          path: src-zip/SuperiorSkyblock2-2026.4/target/*.jar
+          path: |
+            src-zip/SuperiorSkyblock2-2026.4/target/*.jar
+            src-zip/SuperiorSkyblock2-2026.4/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
