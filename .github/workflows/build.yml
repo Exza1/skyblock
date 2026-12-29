@@ -1,5 +1,5 @@
 
-name: Build JAR
+name: Build SuperiorSkyblock2
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -18,48 +18,36 @@ jobs:
         with:
           distribution: temurin
           java-version: |
-            25
             21
-            17
-            11
             8
 
-      - name: Verify Java
-        run: |
-          java -version
-          echo "JAVA_HOME=$JAVA_HOME"
-
-      - name: Extract Source ZIP
+      - name: Extract Source
         run: |
           mkdir -p src-zip
           unzip -q SuperiorSkyblock2-2026.4.zip -d src-zip
-          echo "Extract completed"
-          ls -la src-zip
 
-      - name: Verify Source Directory
+      - name: Verify Project
         run: |
-          test -f src-zip/SuperiorSkyblock2-dev/gradlew
-          echo "Source directory found"
+          ls -la src-zip/SuperiorSkyblock2-2026.4
+          test -f src-zip/SuperiorSkyblock2-2026.4/gradlew
 
       - name: Build Plugin
-        working-directory: src-zip/SuperiorSkyblock2-dev
+        working-directory: src-zip/SuperiorSkyblock2-2026.4
         run: |
           chmod +x gradlew
-          ./gradlew build --no-configuration-cache \
-            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
+          ./gradlew clean build --no-configuration-cache \
+            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
 
-      - name: Verify JAR Files
+      - name: Check Output
         run: |
-          find src-zip/SuperiorSkyblock2-dev -type f -name "*.jar"
+          ls -lh src-zip/SuperiorSkyblock2-2026.4/target/
+          test -f src-zip/SuperiorSkyblock2-2026.4/target/SuperiorSkyblock2-2026.4.jar
+          test -f src-zip/SuperiorSkyblock2-2026.4/target/SuperiorSkyblock2-API.jar
 
-          test -n "$(find src-zip/SuperiorSkyblock2-dev -type f -name '*.jar')"
-
-      - name: Upload JAR Artifacts
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SuperiorSkyblock2-2026.4
-          path: |
-            src-zip/SuperiorSkyblock2-dev/target/*.jar
-            src-zip/SuperiorSkyblock2-dev/build/libs/*.jar
+          path: src-zip/SuperiorSkyblock2-2026.4/target/*.jar
           if-no-files-found: error
           retention-days: 30
