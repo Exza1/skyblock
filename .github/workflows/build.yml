@@ -23,5 +23,5 @@ jobs:
           ./gradlew build --no-configuration-cache -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - uses: actions/upload-artifact@v4
         with:
-          name: SuperiorSkyblock2-by-Exzaaa
+          name: SuperiorSkyblock2-2026.4
           path: src-zip/SuperiorSkyblock2-dev/target/*.jar
